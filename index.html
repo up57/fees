@@ -4,60 +4,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <title>EV Mechanic · Fee Viewer</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         html, body { height: 100%; overflow: hidden; }
-        body { background: linear-gradient(145deg, #f6f9fc 0%, #e9f0f7 100%); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0.8rem; }
-        
-        .fee-manager { width: 100%; max-width: 900px; height: 100%; display: flex; flex-direction: column; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(12px); border-radius: 2rem; box-shadow: 0 25px 40px -12px rgba(0, 32, 64, 0.25), 0 2px 8px rgba(0, 0, 0, 0.03); border: 1px solid rgba(255,255,255,0.7); overflow: hidden; position: relative; }
-        
-        .app-header { flex-shrink: 0; background: linear-gradient(135deg, #0b2b4f, #1e4a7a); padding: 1rem 1.4rem; color: white; display: flex; align-items: center; gap: 0.75rem; border-bottom: 2px solid #ffc857; position: relative; }
+        body { background: linear-gradient(145deg, #f6f9fc 0%, #e9f0f7 100%); display: flex; flex-direction: column; align-items: center; padding: 0.8rem; }
+        .fee-manager { width: 100%; max-width: 900px; height: 100%; display: flex; flex-direction: column; background: rgba(255,255,255,0.75); backdrop-filter: blur(12px); border-radius: 2rem; box-shadow: 0 25px 40px -12px rgba(0,32,64,0.25); border: 1px solid rgba(255,255,255,0.7); overflow: hidden; }
+        .app-header { background: linear-gradient(135deg, #0b2b4f, #1e4a7a); padding: 1rem 1.4rem; color: white; display: flex; align-items: center; gap: 0.75rem; border-bottom: 2px solid #ffc857; position: relative; }
         .app-header i { font-size: 1.8rem; color: #ffd966; }
-        .app-header h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
-        .app-header span { display: block; font-size: 0.75rem; font-weight: 400; opacity: 0.85; margin-top: 2px; }
-        
-        .admin-btn { position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #ffd966; padding: 0.5rem 0.8rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 0.4rem; }
-        .admin-btn:hover { background: rgba(255,255,255,0.3); }
-        .admin-btn i { font-size: 0.9rem; }
-
-        .tab-nav { flex-shrink: 0; display: flex; background: #f0f4fa; padding: 0.5rem 0.5rem 0 0.5rem; gap: 0.25rem; }
+        .app-header h1 { font-size: 1.4rem; font-weight: 700; }
+        .app-header span { display: block; font-size: 0.75rem; opacity: 0.85; margin-top: 2px; }
+        .admin-btn { position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #ffd966; padding: 0.5rem 0.8rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; }
+        .tab-nav { display: flex; background: #f0f4fa; padding: 0.5rem 0.5rem 0 0.5rem; gap: 0.25rem; }
         .tab-btn { flex: 1; background: transparent; border: none; padding: 0.8rem 0.5rem; font-size: 1rem; font-weight: 600; color: #3a5a7a; border-radius: 1.2rem 1.2rem 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-bottom: 3px solid transparent; }
         .tab-btn.active { background: white; color: #0b2b4f; border-bottom: 3px solid #ffc857; font-weight: 700; }
-
-        .panels { flex: 1 1 auto; min-height: 0; background: white; padding: 1rem 0.9rem 0.9rem 0.9rem; display: flex; flex-direction: column; }
-        .panel { display: none; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+        .panels { flex: 1; min-height: 0; background: white; padding: 1rem; display: flex; flex-direction: column; }
+        .panel { display: none; flex-direction: column; flex: 1; min-height: 0; }
         .panel.active { display: flex; }
-        
-        .student-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; padding-right: 4px; margin-bottom: 0.8rem; }
-        .student-list::-webkit-scrollbar { width: 5px; }
-        .student-list::-webkit-scrollbar-thumb { background: #b6c9db; border-radius: 10px; }
-        
-        .student-card { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; background: #f7faff; padding: 0.6rem 0.8rem; border-radius: 1.8rem; border: 1px solid #e3ebf3; gap: 0.8rem; }
-        .student-left { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 0%; min-width: 0; }
+        .student-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.8rem; }
+        .student-card { display: flex; align-items: center; justify-content: space-between; background: #f7faff; padding: 0.6rem 0.8rem; border-radius: 1.8rem; border: 1px solid #e3ebf3; gap: 0.8rem; }
+        .student-left { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; }
         .student-number { display: flex; align-items: center; justify-content: center; background: #d9e6f2; color: #0b2b4f; font-weight: 700; font-size: 0.8rem; width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; }
-        .student-code { font-weight: 700; color: #0b2b4f; background: #e1eaf3; padding: 0.35rem 0.8rem; border-radius: 1.2rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; flex: 1 1 auto; min-width: 0; word-break: break-word; }
+        .student-code { font-weight: 700; color: #0b2b4f; background: #e1eaf3; padding: 0.35rem 0.8rem; border-radius: 1.2rem; font-size: 0.85rem; word-break: break-word; flex: 1; }
         .student-fee-display { font-weight: 700; color: #1e3a5f; background: white; padding: 0.4rem 0.9rem; border-radius: 2rem; font-size: 0.95rem; border: 1.5px solid #dde5ed; flex-shrink: 0; }
-        
-        .total-box { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #eef5fd, #e1ecf9); padding: 0.8rem 1.2rem; border-radius: 2rem; border: 1px solid #c7d9eb; }
+        .total-box { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #eef5fd, #e1ecf9); padding: 0.8rem 1.2rem; border-radius: 2rem; border: 1px solid #c7d9eb; }
         .total-amount { font-weight: 800; font-size: 1.4rem; color: #0b2b4f; background: white; padding: 0.2rem 1rem; border-radius: 2rem; }
-
-        .footer-credit { flex-shrink: 0; margin-top: 0.5rem; text-align: center; padding: 0.3rem 0.8rem; font-size: 0.75rem; color: #5a7a9a; background: rgba(255,255,255,0.6); border-radius: 3rem; }
-
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+        .footer-credit { margin-top: 0.5rem; text-align: center; padding: 0.3rem 0.8rem; font-size: 0.75rem; color: #5a7a9a; background: rgba(255,255,255,0.6); border-radius: 3rem; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
         .modal-overlay.active { display: flex; }
-        .modal-box { background: white; width: 100%; max-width: 400px; border-radius: 2rem; padding: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: popIn 0.3s ease; }
-        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .modal-box h2 { font-size: 1.3rem; color: #0b2b4f; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .modal-box { background: white; width: 100%; max-width: 400px; border-radius: 2rem; padding: 1.5rem; }
+        .modal-box h2 { font-size: 1.3rem; color: #0b2b4f; margin-bottom: 1rem; }
         .modal-box input, .modal-box select { width: 100%; padding: 0.8rem 1rem; margin-bottom: 0.8rem; border: 1.5px solid #dde5ed; border-radius: 1rem; font-size: 0.95rem; outline: none; }
-        .modal-box input:focus, .modal-box select:focus { border-color: #1e4a7a; }
-        .modal-box button { width: 100%; padding: 0.8rem; background: #0b2b4f; color: white; border: none; border-radius: 1rem; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; margin-bottom: 0.5rem; }
-        .modal-box button:hover { background: #1e4a7a; }
+        .modal-box button { width: 100%; padding: 0.8rem; background: #0b2b4f; color: white; border: none; border-radius: 1rem; font-size: 1rem; font-weight: 600; cursor: pointer; margin-bottom: 0.5rem; }
         .modal-box .close-btn { background: #e74c3c; }
-        .modal-box .close-btn:hover { background: #c0392b; }
         .error-msg { color: #e74c3c; font-size: 0.85rem; margin-bottom: 0.5rem; text-align: center; display: none; }
+        .loading { text-align: center; padding: 2rem; color: #8ba3bb; }
     </style>
 </head>
 <body>
@@ -67,7 +49,7 @@
         <i class="fas fa-bolt"></i>
         <div>
             <h1>EV Mechanic · Fee Viewer</h1>
-            <span>1st & 2nd Year — fee status (read-only)</span>
+            <span>1st & 2nd Year — fee status</span>
         </div>
         <button class="admin-btn" id="adminOpenBtn"><i class="fas fa-lock"></i> Admin</button>
     </div>
@@ -79,14 +61,14 @@
 
     <div class="panels">
         <div class="panel active" id="tab1">
-            <div id="list1Container" class="student-list"></div>
+            <div id="list1Container" class="student-list"><div class="loading">Loading...</div></div>
             <div class="total-box">
                 <span><i class="fas fa-calculator"></i> Total fees (1st Yr)</span>
                 <span class="total-amount" id="total1">₹0</span>
             </div>
         </div>
         <div class="panel" id="tab2">
-            <div id="list2Container" class="student-list"></div>
+            <div id="list2Container" class="student-list"><div class="loading">Loading...</div></div>
             <div class="total-box">
                 <span><i class="fas fa-calculator"></i> Total fees (2nd Yr)</span>
                 <span class="total-amount" id="total2">₹0</span>
@@ -96,309 +78,153 @@
 </div>
 
 <div class="footer-credit">
-    <i class="fas fa-code"></i> <strong>Sandesh Sharma</strong> · Website Developer <i class="fas fa-magic"></i>
+    <i class="fas fa-code"></i> <strong>Sandesh Sharma</strong> · Website Developer
 </div>
 
-<!-- Login Modal -->
 <div class="modal-overlay" id="loginModal">
     <div class="modal-box">
         <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
         <div class="error-msg" id="loginError">❌ Incorrect UserID or Password!</div>
-        <input type="text" id="adminUser" placeholder="User ID" value="">
-        <input type="password" id="adminPass" placeholder="Password" value="">
+        <input type="text" id="adminUser" placeholder="User ID">
+        <input type="password" id="adminPass" placeholder="Password">
         <button id="loginSubmitBtn">Login</button>
         <button class="close-btn" id="loginCloseBtn">Cancel</button>
     </div>
 </div>
 
-<!-- Admin Panel Modal -->
 <div class="modal-overlay" id="adminPanelModal">
-    <div class="modal-box" style="max-width: 450px;">
+    <div class="modal-box">
         <h2><i class="fas fa-user-cog"></i> Admin Panel</h2>
-        <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.8rem;">Add student (will appear after approval)</p>
-        
-        <label style="font-size: 0.8rem; font-weight: 600; color: #1e3a5f;">Select Year:</label>
+        <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.8rem;">Add student — approval will be sent to Telegram</p>
+        <label style="font-size: 0.8rem; font-weight: 600;">Year:</label>
         <select id="adminYear">
             <option value="1">1st Year</option>
             <option value="2" selected>2nd Year</option>
         </select>
-
         <input type="text" id="adminName" placeholder="Student Name / Code">
         <input type="number" id="adminFee" placeholder="Fee (₹)" value="3000">
-        
-        <button id="adminAddBtn" style="background: #27ae60;">📤 Add & Send for Approval</button>
+        <button id="adminAddBtn" style="background: #27ae60;">📤 Send to Telegram for Approval</button>
         <button class="close-btn" id="adminCloseBtn">Close</button>
     </div>
 </div>
 
 <script>
-    (function() {
-        // ==================== Telegram Web App Init ====================
-        const tg = window.Telegram?.WebApp;
-        if (tg) { tg.ready(); tg.expand(); }
+    let currentData = { year1: [], year2: [] };
 
-        // ==================== Data ====================
-        let year1Students = JSON.parse(localStorage.getItem('year1Students')) || [
-            { code: 'EV101', fee: 3000 },
-            { code: 'EV102', fee: 3000 },
-            { code: 'EV110', fee: 3000 }
-        ];
-        let year2Students = JSON.parse(localStorage.getItem('year2Students')) || [
-            { code: 'Sandesh Sharma', fee: 3000 },
-            { code: 'Pankaj Kushwaha', fee: 3000 },
-            { code: 'Satyparkash', fee: 3000 },
-            { code: 'Chandan Vishwakarma', fee: 3000 },
-            { code: 'Bipin Kushwaha', fee: 3000 }
-        ];
-        let pendingStudents = JSON.parse(localStorage.getItem('pendingStudents')) || [];
-
-        // ==================== DOM ====================
-        const list1Container = document.getElementById('list1Container');
-        const list2Container = document.getElementById('list2Container');
-        const total1Span = document.getElementById('total1');
-        const total2Span = document.getElementById('total2');
-        const tab1Btn = document.getElementById('tab1Btn');
-        const tab2Btn = document.getElementById('tab2Btn');
-        const panel1 = document.getElementById('tab1');
-        const panel2 = document.getElementById('tab2');
-        
-        const loginModal = document.getElementById('loginModal');
-        const adminPanelModal = document.getElementById('adminPanelModal');
-        const adminOpenBtn = document.getElementById('adminOpenBtn');
-        const loginSubmitBtn = document.getElementById('loginSubmitBtn');
-        const loginCloseBtn = document.getElementById('loginCloseBtn');
-        const adminCloseBtn = document.getElementById('adminCloseBtn');
-        const adminAddBtn = document.getElementById('adminAddBtn');
-        const loginError = document.getElementById('loginError');
-        
-        const adminUser = document.getElementById('adminUser');
-        const adminPass = document.getElementById('adminPass');
-        const adminYear = document.getElementById('adminYear');
-        const adminName = document.getElementById('adminName');
-        const adminFee = document.getElementById('adminFee');
-
-        // ==================== CONFIG (⚠️ यहाँ अपनी जानकारी डालें) ====================
-        const BOT_TOKEN = "9015601942:AAESWh8TgtSL_4zwESDX9kRlKDU_mMIdxuA"; 
-        const CHAT_ID = "8775716927";
-        const WEBSITE_URL = "https://feesdetails.netlify.app/"; // ⚠️ अपनी वेबसाइट का URL यहाँ डालें
-
-        // ==================== Save/Load ====================
-        function saveData() {
-            localStorage.setItem('year1Students', JSON.stringify(year1Students));
-            localStorage.setItem('year2Students', JSON.stringify(year2Students));
-            localStorage.setItem('pendingStudents', JSON.stringify(pendingStudents));
-        }
-
-        // ==================== Render ====================
-        function renderList(year) {
-            const students = year === 1 ? year1Students : year2Students;
-            const container = year === 1 ? list1Container : list2Container;
-
-            if (students.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:1rem; color:#8ba3bb;">No students.</div>`;
-                return;
-            }
-
-            let html = '';
-            students.forEach((student, index) => {
-                const feeValue = (typeof student.fee === 'number' && !isNaN(student.fee)) ? student.fee : 0;
-                const formattedFee = '₹' + feeValue.toLocaleString('en-IN');
-                const serialNumber = index + 1;
-
-                html += `
-                    <div class="student-card">
-                        <div class="student-left">
-                            <div class="student-number">${serialNumber}</div>
-                            <div class="student-code">
-                                <i class="fas fa-id-badge"></i> ${escapeHtml(student.code)}
-                            </div>
-                        </div>
-                        <div class="student-fee-display">${formattedFee}</div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
-
-        function escapeHtml(unsafe) {
-            if (!unsafe) return '';
-            return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-
-        function updateTotals() {
-            const total1 = year1Students.reduce((sum, s) => sum + (s.fee || 0), 0);
-            const total2 = year2Students.reduce((sum, s) => sum + (s.fee || 0), 0);
-            total1Span.textContent = '₹' + total1.toLocaleString('en-IN');
-            total2Span.textContent = '₹' + total2.toLocaleString('en-IN');
-        }
-
-        // ==================== Tabs ====================
-        function activateTab(tabId) {
-            if (tabId === 'tab1') {
-                tab1Btn.classList.add('active'); tab2Btn.classList.remove('active');
-                panel1.classList.add('active'); panel2.classList.remove('active');
-            } else {
-                tab2Btn.classList.add('active'); tab1Btn.classList.remove('active');
-                panel2.classList.add('active'); panel1.classList.remove('active');
-            }
-        }
-        tab1Btn.addEventListener('click', () => activateTab('tab1'));
-        tab2Btn.addEventListener('click', () => activateTab('tab2'));
-
-        // ==================== Admin Login ====================
-        const ADMIN_USER = "sandesh999";
-        const ADMIN_PASS = "sandesh000";
-
-        adminOpenBtn.addEventListener('click', function() {
-            loginModal.classList.add('active');
-            loginError.style.display = 'none';
-            adminUser.value = ''; adminPass.value = '';
-        });
-        loginCloseBtn.addEventListener('click', () => loginModal.classList.remove('active'));
-        loginSubmitBtn.addEventListener('click', function() {
-            const user = adminUser.value.trim();
-            const pass = adminPass.value.trim();
-            if (user === ADMIN_USER && pass === ADMIN_PASS) {
-                loginError.style.display = 'none';
-                loginModal.classList.remove('active');
-                adminPanelModal.classList.add('active');
-            } else {
-                loginError.style.display = 'block';
-            }
-        });
-        adminCloseBtn.addEventListener('click', () => adminPanelModal.classList.remove('active'));
-
-        // ==================== Send Telegram Message ====================
-        async function sendTelegramMessage(message, replyMarkup = null) {
-            if (!BOT_TOKEN || BOT_TOKEN === "YOUR_NEW_BOT_TOKEN_HERE") {
-                alert("⚠️ कृपया पहले अपना Bot Token सेट करें।");
-                return false;
-            }
-            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
-            const payload = {
-                chat_id: CHAT_ID,
-                text: message,
-                parse_mode: 'HTML'
-            };
-            if (replyMarkup) payload.reply_markup = JSON.stringify(replyMarkup);
-
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const data = await response.json();
-                if (data.ok) {
-                    console.log('Telegram message sent!');
-                    return true;
-                } else {
-                    console.error('Telegram error:', data.description);
-                    alert('Telegram Error: ' + data.description);
-                    return false;
-                }
-            } catch (err) {
-                console.error('Failed:', err);
-                alert('⚠️ Telegram message failed. Ensure you are using the website inside Telegram app (via BotFather menu button).');
-                return false;
-            }
-        }
-
-        // ==================== Add Student ====================
-        adminAddBtn.addEventListener('click', async function() {
-            const name = adminName.value.trim();
-            const fee = parseFloat(adminFee.value);
-            const year = parseInt(adminYear.value);
-
-            if (!name || isNaN(fee) || fee <= 0) {
-                alert('Please enter valid name and fee.');
-                return;
-            }
-
-            const id = Date.now().toString();
-            const newStudent = { id, name, fee, year };
-            pendingStudents.push(newStudent);
-            saveData();
-
-            // Telegram Message with URL Buttons
-            const msg = `
-<b>📥 New Student Approval Request</b>
-━━━━━━━━━━━━━━━━
-<b>Name:</b> ${name}
-<b>Fee:</b> ₹${fee}
-<b>Year:</b> ${year === 1 ? '1st Year' : '2nd Year'}
-<b>ID:</b> <code>${id}</code>
-━━━━━━━━━━━━━━━━
-Approve or Reject using the buttons below.
-            `;
-
-            const replyMarkup = {
-                inline_keyboard: [[
-                    { text: "✅ Approve", url: `${WEBSITE_URL}/?action=approve&id=${id}` },
-                    { text: "❌ Reject", url: `${WEBSITE_URL}/?action=reject&id=${id}` }
-                ]]
-            };
-
-            const sent = await sendTelegramMessage(msg, replyMarkup);
-
-            adminName.value = '';
-            adminFee.value = '3000';
-
-            if (sent) {
-                alert(`✅ "${name}" added to pending list.\nTelegram notification sent.\n\nWhen you click Approve/Reject in Telegram, the website will open and update automatically.`);
-            } else {
-                alert(`✅ "${name}" added to pending list.\n⚠️ Could not send Telegram message.`);
-            }
-        });
-
-        // ==================== Handle URL Parameters ====================
-        function handleURLParameters() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const action = urlParams.get('action');
-            const id = urlParams.get('id');
-
-            if (action && id) {
-                const studentIndex = pendingStudents.findIndex(s => s.id === id);
-                if (studentIndex === -1) {
-                    alert('❌ Student not found in pending list. It may have been approved/rejected already.');
-                    return;
-                }
-
-                const student = pendingStudents[studentIndex];
-
-                if (action === 'approve') {
-                    if (student.year === 1) {
-                        year1Students.push({ code: student.name, fee: student.fee });
-                    } else {
-                        year2Students.push({ code: student.name, fee: student.fee });
-                    }
-                    pendingStudents.splice(studentIndex, 1);
-                    saveData();
-                    renderList(1);
-                    renderList(2);
-                    updateTotals();
-                    alert(`✅ ${student.name} approved and added to ${student.year === 1 ? '1st' : '2nd'} Year.`);
-                } else if (action === 'reject') {
-                    pendingStudents.splice(studentIndex, 1);
-                    saveData();
-                    alert(`❌ ${student.name} rejected.`);
-                }
-
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
-        }
-
-        // ==================== Init ====================
-        function init() {
+    async function loadStudents() {
+        try {
+            const res = await fetch('/api/students');
+            currentData = await res.json();
             renderList(1);
             renderList(2);
             updateTotals();
-            handleURLParameters();
+        } catch (err) {
+            console.error('Load error:', err);
         }
-        init();
+    }
 
-        console.log("Admin ready. Login: sandesh999 / sandesh000");
-    })();
+    function renderList(year) {
+        const students = year === 1 ? currentData.year1 : currentData.year2;
+        const container = year === 1 ? document.getElementById('list1Container') : document.getElementById('list2Container');
+        if (!students || students.length === 0) {
+            container.innerHTML = `<div style="text-align:center; padding:1rem; color:#8ba3bb;">No students.</div>`;
+            return;
+        }
+        let html = '';
+        students.forEach((s, i) => {
+            html += `
+                <div class="student-card">
+                    <div class="student-left">
+                        <div class="student-number">${i + 1}</div>
+                        <div class="student-code"><i class="fas fa-id-badge"></i> ${escapeHtml(s.code)}</div>
+                    </div>
+                    <div class="student-fee-display">₹${(s.fee || 0).toLocaleString('en-IN')}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+        if (!s) return '';
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function updateTotals() {
+        const t1 = currentData.year1.reduce((sum, s) => sum + (s.fee || 0), 0);
+        const t2 = currentData.year2.reduce((sum, s) => sum + (s.fee || 0), 0);
+        document.getElementById('total1').textContent = '₹' + t1.toLocaleString('en-IN');
+        document.getElementById('total2').textContent = '₹' + t2.toLocaleString('en-IN');
+    }
+
+    // Tabs
+    document.getElementById('tab1Btn').onclick = () => {
+        document.getElementById('tab1Btn').classList.add('active');
+        document.getElementById('tab2Btn').classList.remove('active');
+        document.getElementById('tab1').classList.add('active');
+        document.getElementById('tab2').classList.remove('active');
+    };
+    document.getElementById('tab2Btn').onclick = () => {
+        document.getElementById('tab2Btn').classList.add('active');
+        document.getElementById('tab1Btn').classList.remove('active');
+        document.getElementById('tab2').classList.add('active');
+        document.getElementById('tab1').classList.remove('active');
+    };
+
+    // Admin
+    const ADMIN_USER = "sandesh999";
+    const ADMIN_PASS = "sandesh000";
+
+    document.getElementById('adminOpenBtn').onclick = () => {
+        document.getElementById('loginModal').classList.add('active');
+        document.getElementById('loginError').style.display = 'none';
+        document.getElementById('adminUser').value = '';
+        document.getElementById('adminPass').value = '';
+    };
+    document.getElementById('loginCloseBtn').onclick = () => document.getElementById('loginModal').classList.remove('active');
+    document.getElementById('loginSubmitBtn').onclick = () => {
+        const u = document.getElementById('adminUser').value.trim();
+        const p = document.getElementById('adminPass').value.trim();
+        if (u === ADMIN_USER && p === ADMIN_PASS) {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('adminPanelModal').classList.add('active');
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+        }
+    };
+    document.getElementById('adminCloseBtn').onclick = () => document.getElementById('adminPanelModal').classList.remove('active');
+
+    // Add student
+    document.getElementById('adminAddBtn').onclick = async () => {
+        const name = document.getElementById('adminName').value.trim();
+        const fee = parseFloat(document.getElementById('adminFee').value);
+        const year = parseInt(document.getElementById('adminYear').value);
+        if (!name || isNaN(fee) || fee <= 0) {
+            alert('Please enter valid name and fee.');
+            return;
+        }
+        try {
+            const res = await fetch('/api/add-student', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, fee, year })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert(`✅ "${name}" sent to Telegram for approval.`);
+                document.getElementById('adminName').value = '';
+                document.getElementById('adminFee').value = '3000';
+            } else {
+                alert('Failed: ' + (data.error || 'Unknown'));
+            }
+        } catch (err) {
+            alert('Server error.');
+        }
+    };
+
+    // हर 5 सेकंड में अपडेट (जब Telegram से approve करेंगे तो अपने आप अपडेट होगा)
+    setInterval(loadStudents, 5000);
+    loadStudents();
 </script>
 
 </body>
